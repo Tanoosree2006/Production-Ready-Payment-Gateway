@@ -1,0 +1,18 @@
+{
+  "name": "payment-gateway-sdk",
+  "version": "1.0.0",
+  "description": "Frontend SDK for Payment Gateway Checkout",
+  "main": "dist/checkout.js",
+  "scripts": {
+    "build": "webpack"
+  },
+  "keywords": ["payment", "sdk", "checkout"],
+  "author": "You",
+  "license": "MIT",
+  "devDependencies": {
+    "webpack": "^5.88.0",
+    "webpack-cli": "^5.1.4",
+    "style-loader": "^3.3.3",
+    "css-loader": "^6.8.1"
+  }
+}

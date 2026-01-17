@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Payment Gateway SDK Demo</title>
+</head>
+<body>
+
+<h1>Payment Gateway SDK Demo</h1>
+<button id="payBtn">Pay Now</button>
+
+<script src="./dist/checkout.js"></script>
+
+<script>
+  console.log("Loaded SDK:", window.PaymentGateway);
+const pg = new window.PaymentGateway.default({
+  key: "key_test_abc123",
+  orderId: "order_demo_123",
+   onSuccess: (data) => {
+    alert("Payment Successful ✅");
+    console.log("Success data:", data);
+  },
+
+  onFailure: (data) => {
+    alert("Payment Failed ❌");
+    console.log("Failure data:", data);
+  },
+
+  onClose: () => {
+    console.log("Checkout closed");
+  }
+});
+
+
+  document.getElementById("payBtn").onclick = () => {
+    pg.open();
+  };
+</script>
+
+</body>
+</html>

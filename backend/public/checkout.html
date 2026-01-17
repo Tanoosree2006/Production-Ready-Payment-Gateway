@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Checkout</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      padding: 40px;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Mock Checkout Page</h2>
+  <p id="order"></p>
+
+  <button onclick="paySuccess()">Simulate Success</button>
+  <button onclick="payFail()">Simulate Failure</button>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const orderId = params.get("order_id");
+
+    document.getElementById("order").innerText = "Order ID: " + orderId;
+
+    function paySuccess() {
+      parent.postMessage({
+        type: "payment_success",
+        data: { orderId }
+      }, "*");
+    }
+
+    function payFail() {
+      parent.postMessage({
+        type: "payment_failed",
+        data: { orderId }
+      }, "*");
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Webhooks</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h2>Webhook Logs</h2>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="payments.html">Payments</a>
+    <a href="webhooks.html">Webhooks</a>
+    <a href="refunds.html">Refunds</a>
+    <a href="docs.html">Docs</a>
+  </nav>
+</header>
+
+<div class="container">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Event</th>
+        <th>Status</th>
+        <th>Attempts</th>
+      </tr>
+    </thead>
+    <tbody id="webhooks"></tbody>
+  </table>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
