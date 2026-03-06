@@ -1,4 +1,4 @@
-const { query } = require("../db/query");
+const { query, getClient } = require("../db/query");
 const webhookQueue = require("../queues/webhookQueue");
 
 /**

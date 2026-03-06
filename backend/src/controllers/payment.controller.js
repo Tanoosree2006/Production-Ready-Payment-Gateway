@@ -1,4 +1,4 @@
-const { query } = require("../db/query");
+const { query, getClient } = require("../db/query");
 const paymentQueue = require("../queues/paymentQueue");
 const { v4: uuidv4 } = require("uuid");
 

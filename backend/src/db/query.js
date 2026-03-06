@@ -5,4 +5,9 @@ async function query(text, params) {
   return res;
 }
 
-module.exports = { query };
+async function getClient() {
+  const client = await pool.connect();
+  return client;
+}
+
+module.exports = { query, getClient };

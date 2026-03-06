@@ -1,9 +1,11 @@
-const { query } = require("../db/query");
+const { query, getClient } = require("../db/query");
 const { v4: uuidv4 } = require("uuid");
 const refundQueue = require("../queues/refundQueue");
 
+
+// CREATE REFUND
 exports.createRefund = async (req, res) => {
-  const client = await query.getClient(); // assume you support transactions
+  const client = await getClient();
 
   try {
     const merchant = req.merchant;
@@ -20,7 +22,7 @@ exports.createRefund = async (req, res) => {
 
     await client.query("BEGIN");
 
-    // 🔒 1. Lock payment row to prevent race condition
+    // 🔒 Lock payment row
     const paymentResult = await client.query(
       `SELECT id, amount, status, merchant_id
        FROM payments
@@ -36,7 +38,7 @@ exports.createRefund = async (req, res) => {
 
     const payment = paymentResult.rows[0];
 
-    // ✅ 2. Validate payment status
+    // Validate payment status
     if (payment.status !== "success") {
       await client.query("ROLLBACK");
       return res.status(400).json({
@@ -44,9 +46,9 @@ exports.createRefund = async (req, res) => {
       });
     }
 
-    // 💰 3. Calculate total refunded so far
+    // Calculate total refunded
     const refundSumResult = await client.query(
-      `SELECT COALESCE(SUM(amount), 0) AS total_refunded
+      `SELECT COALESCE(SUM(amount),0) AS total_refunded
        FROM refunds
        WHERE payment_id = $1`,
       [paymentId]
@@ -54,7 +56,6 @@ exports.createRefund = async (req, res) => {
 
     const totalRefunded = parseFloat(refundSumResult.rows[0].total_refunded);
 
-    // 🚫 4. Prevent over-refunding
     if (totalRefunded + amount > payment.amount) {
       await client.query("ROLLBACK");
       return res.status(400).json({
@@ -64,7 +65,6 @@ exports.createRefund = async (req, res) => {
 
     const refundId = "rfnd_" + uuidv4().replace(/-/g, "").slice(0, 12);
 
-    // 📝 5. Insert refund record
     const insertResult = await client.query(
       `INSERT INTO refunds
        (id, payment_id, merchant_id, amount, reason, status)
@@ -75,7 +75,6 @@ exports.createRefund = async (req, res) => {
 
     await client.query("COMMIT");
 
-    // 🚀 6. Enqueue async worker
     await refundQueue.add("process-refund", { refundId });
 
     res.status(201).json(insertResult.rows[0]);
@@ -86,5 +85,27 @@ exports.createRefund = async (req, res) => {
     res.status(500).json({ error: "Failed to create refund" });
   } finally {
     client.release();
+  }
+};
+
+
+// GET REFUNDS
+exports.getRefunds = async (req, res) => {
+  try {
+    const merchant = req.merchant;
+
+    const result = await query(
+      `SELECT id, payment_id, amount, reason, status, created_at
+       FROM refunds
+       WHERE merchant_id = $1
+       ORDER BY created_at DESC`,
+      [merchant.id]
+    );
+
+    res.json(result.rows);
+
+  } catch (err) {
+    console.error("Get refunds error:", err);
+    res.status(500).json({ error: "Failed to fetch refunds" });
   }
 };
